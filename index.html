@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UX-Optimized Prototype - Digital Claims Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0F172A;
+            --accent: #1A365D;
+            --accent-light: #F1F5F9;
+            --success: #059669;
+            --danger: #DC2626;
+            --warning: #D97706;
+            --bg: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --border: #E2E8F0;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 40px 24px;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 60px;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .logo-box {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 10px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #94A3B8;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .nav-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            color: white;
+            background: var(--accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 80px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 48px;
+        }
+
+        .view-content {
+            flex: 1;
+            padding: 48px;
+            overflow-y: auto;
+        }
+
+        .view-pane {
+            display: none;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .view-pane.active {
+            display: block;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* UI Elements */
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-top: 32px;
+            padding: 32px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-danger {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .txn-card {
+            background: white;
+            border: 1.5px solid var(--border);
+            padding: 18px 24px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .txn-card:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .txn-card.selected {
+            border-color: var(--accent);
+            border-width: 2.5px;
+            background: #EEF2FF;
+        }
+
+        /* Claim Table */
+        .claim-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+        }
+
+        .claim-table th {
+            text-align: left;
+            padding: 16px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--bg);
+        }
+
+        .claim-table td {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--bg);
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .status-open,
+        .status-pending {
+            background: #E0E7FF;
+            color: #4338CA;
+        }
+
+        .status-progress,
+        .status-in-progress {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-approved {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .status-cancelled {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* Wizard */
+        .step-pill {
+            width: 40px;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .step-pill.active {
+            background: var(--accent);
+        }
+
+        .step-pill.done {
+            background: var(--success);
+        }
+
+        /* Simulation Overlays */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .overlay-content {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            width: 550px;
+            position: relative;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            color: white;
+            background: var(--primary);
+            padding: 16px 32px;
+            border-radius: 100px;
+            transition: 0.4s;
+            z-index: 2000;
+            opacity: 0;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        select.input {
+            cursor: pointer;
+            background-color: white;
+        }
+
+        .evidence-chip {
+            padding: 10px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-group">
+            <div class="logo-box">C</div> DigitalClaims
+        </div>
+        <div style="flex:1">
+            <div id="nav-dash" class="nav-item active" onclick="showPane('dash')">📊 Overview</div>
+            <div id="nav-file" class="nav-item" onclick="startNewDispute()">➕ New Dispute</div>
+        </div>
+        <div class="nav-item" onclick="showPane('staff')">💼 Staff Hub</div>
+    </aside>
+
+    <main class="main">
+        <header>
+            <div id="view-title" style="font-weight: 700; color: var(--accent);">Dashboard Overview</div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div style="text-align: right;">
+                    <p style="font-weight: 700; font-size: 0.9rem;">Nandini M.</p>
+                    <p style="font-size: 0.7rem; color: var(--text-muted);">Standard User</p>
+                </div>
+                <div
+                    style="width: 40px; height: 40px; background: #E0E7FF; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--accent);">
+                    NM</div>
+            </div>
+        </header>
+
+        <div class="view-content">
+
+            <!-- VIEW: DASHBOARD -->
+            <div id="pane-dash" class="view-pane active">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+                    <div class="card" style="margin-top: 0;">
+                        <p class="label">Open Claims</p>
+                        <p id="count-open" style="font-size: 2.5rem; font-weight: 800; letter-spacing: -0.05em;">1</p>
+                    </div>
+                    <div class="card" style="margin-top: 0;">
+                        <p class="label">Approved</p>
+                        <p id="count-approved"
+                            style="font-size: 2.5rem; font-weight: 800; letter-spacing: -0.05em; color: var(--success);">
+                            0</p>
+                    </div>
+                    <div class="card" style="margin-top: 0;">
+                        <p class="label">Avg. Resolution</p>
+                        <p style="font-size: 2.5rem; font-weight: 800; letter-spacing: -0.05em; color: var(--accent);">
+                            2.4d</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2 style="font-weight: 800;">Your Disputes</h2>
+                        <button class="btn btn-primary" onclick="startNewDispute()">+ File New Claim</button>
+                    </div>
+
+                    <table class="claim-table">
+                        <thead>
+                            <tr>
+                                <th>Filing #</th>
+                                <th>Merchant</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="claim-list"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: WIZARD -->
+            <div id="pane-file" class="view-pane">
+                <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 40px;">
+                    <div id="step-dot-1" class="step-pill active"></div>
+                    <div id="step-dot-2" class="step-pill"></div>
+                    <div id="step-dot-3" class="step-pill"></div>
+                </div>
+
+                <div id="wizard-1" class="wizard-page">
+                    <h1 style="font-weight: 800; margin-bottom: 8px;">Find Transaction</h1>
+                    <p style="color: var(--text-muted); margin-bottom: 32px;">Select the entry you wish to challenge for
+                        adjudication.</p>
+
+                    <div id="txn-container"></div>
+
+                    <button id="btn-show-more" class="btn btn-ghost"
+                        style="width: 100%; border-style: dashed; margin-top: 12px; display: none;"
+                        onclick="showMoreTxns()">Show More Transactions</button>
+
+                    <button class="btn btn-primary" id="btn-wiz-1-next"
+                        style="width: 100%; margin-top: 32px; opacity: 0.5; cursor: not-allowed;" onclick="nextStep(2)"
+                        disabled>Proceed to Statement</button>
+                </div>
+
+                <div id="wizard-2" class="wizard-page" style="display:none;">
+                    <h1 style="font-weight: 800; margin-bottom: 8px;">Claimant Narrative</h1>
+                    <p style="color: var(--text-muted); margin-bottom: 32px;">Provide details about the discrepancy for
+                        our review board.</p>
+
+                    <div class="input-group">
+                        <label class="label">Reason for Dispute</label>
+                        <select id="w-reason" class="input">
+                            <option value="">Select a reason...</option>
+                            <option>Charge not recognised</option>
+                            <option>Charged more than once</option>
+                            <option>Incorrect refund</option>
+                            <option>Hotel/Motel charged me after cancellation</option>
+                            <option>Goods/Services not as expected</option>
+                            <option>Goods/Services not received</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="label">Additional Details</label>
+                        <textarea id="w-narr" class="input" style="height: 120px; margin-bottom: 12px;"
+                            placeholder="Provide specific context..."></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 16px;"><button class="btn btn-ghost" style="flex:1"
+                            onclick="nextStep(1)">Back</button><button class="btn btn-primary" style="flex:1"
+                            onclick="nextStep(3)">Verification</button></div>
+                </div>
+
+                <div id="wizard-3" class="wizard-page" style="display:none;">
+                    <h1 style="font-weight: 800; margin-bottom: 8px;">Institutional Review</h1>
+                    <div class="card" style="margin-bottom: 32px; background: var(--bg);">
+                        <p id="w-summ"></p>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="finalizeDispute()">Formalize
+                        Dispute</button>
+                </div>
+            </div>
+
+            <!-- VIEW: STAFF -->
+            <div id="pane-staff" class="view-pane">
+                <h1 style="font-weight: 800; margin-bottom: 8px;">Global Adjudication</h1>
+                <p style="color: var(--text-muted); margin-bottom: 32px;">Review global filings and issue formal
+                    determinations.</p>
+                <div class="card">
+                    <table class="claim-table">
+                        <thead>
+                            <tr>
+                                <th>Filing ID</th>
+                                <th>Merchant</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Decision</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staff-list"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- OVERLAY: MANAGE CLAIM (EDIT/UPLOAD/DELETE) -->
+    <div id="overlay-manage" class="overlay">
+        <div class="overlay-content">
+            <h2 id="m-id" style="font-weight: 800; margin-bottom: 8px;">#CLM-1029</h2>
+            <p id="m-status-text" class="status-badge status-progress"
+                style="display: inline-block; margin-bottom: 24px;">IN PROGRESS</p>
+
+            <div class="input-group">
+                <label class="label">Dispute Narrative</label>
+                <textarea id="m-narr" class="input" style="height: 120px;"></textarea>
+            </div>
+
+            <div class="input-group">
+                <label class="label">Evidence Library</label>
+                <div id="m-ev-list"></div>
+                <button class="btn btn-ghost" style="margin-top : 12px; border-style: dashed; width: 100%;"
+                    onclick="mockUpload()">+ Upload PDF Evidence</button>
+            </div>
+
+            <div
+                style="display: flex; gap: 12px; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 32px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="applyModifications()">Save Changes</button>
+                <button class="btn btn-danger" onclick="executeDeletion()">Delete Dispute</button>
+                <button class="btn btn-ghost" onclick="closeOverlay('overlay-manage')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast">Operation Successful</div>
+
+    <script>
+        // MOCK DATA GENERATOR
+        const mockMerchants = ['Amazon US', 'Netflix', 'Uber Trip', 'Starbucks Coffee', 'Walmart', 'Apple Services', 'Shell Fuel', 'Whole Foods', 'Target', 'Lyft Ride', 'Airbnb Stay', 'Steam Games', 'Spotify Mobile', 'Delta Air', 'DoorDash'];
+        const allTxns = Array.from({ length: 35 }, (_, i) => ({
+            id: 'TXN' + (1000 + i),
+            merchant: mockMerchants[i % mockMerchants.length],
+            amount: '$' + (Math.random() * 50 + 5).toFixed(2),
+            date: 'Oct ' + (15 - Math.floor(i / 3)) + ', 2023',
+            category: 'Retail'
+        }));
+
+        let claims = [
+            { id: '8291', merchant: 'Starbucks Coffee', amount: '$12.50', status: 'In Progress', narrative: 'Charged for a mocha I never received.', evidence: ['receipt_oct14.pdf'] },
+            { id: '8292', merchant: 'Amazon US', amount: '$45.00', status: 'Pending', narrative: 'Item arrived damaged and return was not processed.', evidence: [] },
+            { id: '8293', merchant: 'Netflix', amount: '$15.99', status: 'Approved', narrative: 'Subscription cancelled but still charged.', evidence: ['email_conf.png'] },
+            { id: '8294', merchant: 'Uber Trip', amount: '$22.40', status: 'Cancelled', narrative: 'Accidentally filed - dispute resolved with merchant.', evidence: [] }
+        ];
+        let currentEditingId = null;
+        let selectedTxn = null;
+        let txnPage = 1;
+
+        function showPane(id) {
+            document.querySelectorAll('.view-pane').forEach(v => v.classList.remove('active'));
+            document.getElementById('pane-' + id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (document.getElementById('nav-' + id)) document.getElementById('nav-' + id).classList.add('active');
+            document.getElementById('view-title').innerText = id === 'dash' ? 'Dashboard Overview' : (id === 'file' ? 'File a Dispute' : 'Global Adjudication');
+            if (id === 'dash') renderDashboard();
+            if (id === 'staff') renderStaff();
+        }
+
+        function renderDashboard() {
+            const list = document.getElementById('claim-list');
+            list.innerHTML = '';
+            claims.forEach(c => {
+                let sClass = 'status-open';
+                if (c.status === 'Approved') sClass = 'status-approved';
+                else if (c.status === 'In Progress' || c.status === 'In-Progress') sClass = 'status-progress';
+                else if (c.status === 'Pending') sClass = 'status-pending';
+                else if (c.status === 'Cancelled') sClass = 'status-cancelled';
+
+                list.innerHTML += `<tr>
+                    <td><strong style="color:var(--accent)">#CLM-${c.id}</strong></td>
+                    <td>${c.merchant}</td>
+                    <td><strong>${c.amount}</strong></td>
+                    <td><span class="status-badge ${sClass}">${c.status}</span></td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.75rem;" onclick="openManager('${c.id}')">Manage / Edit</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('count-open').innerText = claims.filter(c => c.status === 'In Progress' || c.status === 'Pending').length;
+            document.getElementById('count-approved').innerText = claims.filter(c => c.status === 'Approved').length;
+        }
+
+        function renderTransactions() {
+            const container = document.getElementById('txn-container');
+            container.innerHTML = '';
+            const toShow = allTxns.slice(0, txnPage * 10);
+            toShow.forEach(t => {
+                const isSel = selectedTxn && selectedTxn.id === t.id;
+                container.innerHTML += `
+                    <div class="txn-card ${isSel ? 'selected' : ''}" onclick="selectTransaction('${t.id}')">
+                        <div><p style="font-weight: 800;">${t.merchant}</p><p style="font-size: 0.8rem; color: var(--text-muted);">${t.date} &bull; ${t.category}</p></div>
+                        <p style="font-weight: 800; font-size: 1.2rem;">${t.amount}</p>
+                    </div>
+                `;
+            });
+
+            const btn = document.getElementById('btn-show-more');
+            if (toShow.length < allTxns.length) {
+                btn.style.display = 'block';
+            } else {
+                btn.style.display = 'none';
+            }
+        }
+
+        function showMoreTxns() {
+            txnPage++;
+            renderTransactions();
+        }
+
+        function selectTransaction(id) {
+            selectedTxn = allTxns.find(x => x.id === id);
+            renderTransactions();
+            const nextBtn = document.getElementById('btn-wiz-1-next');
+            nextBtn.style.opacity = '1';
+            nextBtn.style.cursor = 'pointer';
+            nextBtn.disabled = false;
+        }
+
+        function openManager(id) {
+            currentEditingId = id;
+            const c = claims.find(x => x.id === id);
+            document.getElementById('m-id').innerText = '#CLM-' + c.id;
+            document.getElementById('m-narr').value = c.narrative || '';
+            document.getElementById('m-status-text').innerText = c.status.toUpperCase();
+            const ev = document.getElementById('m-ev-list');
+            ev.innerHTML = '';
+            (c.evidence || []).forEach(f => { ev.innerHTML += `<div class="evidence-chip">📄 ${f}</div>`; });
+            document.getElementById('overlay-manage').style.display = 'flex';
+        }
+
+        function applyModifications() {
+            const c = claims.find(x => x.id === currentEditingId);
+            c.narrative = document.getElementById('m-narr').value;
+            popup('Filing Updated Successfully');
+            closeOverlay('overlay-manage');
+            renderDashboard();
+        }
+
+        function executeDeletion() {
+            if (confirm('Warning: This will permanently delete the institutional dispute record. Continue?')) {
+                claims = claims.filter(x => x.id !== currentEditingId);
+                popup('Dispute Record Deleted');
+                closeOverlay('overlay-manage');
+                renderDashboard();
+            }
+        }
+
+        function mockUpload() {
+            const c = claims.find(x => x.id === currentEditingId);
+            const fname = 'dispute_proof_' + Math.floor(Math.random() * 99) + '.pdf';
+            c.evidence.push(fname);
+            openManager(currentEditingId);
+            popup('Document Uploaded to Vault');
+        }
+
+        function nextStep(s) {
+            document.querySelectorAll('.wizard-page').forEach(p => p.style.display = 'none');
+            document.getElementById('wizard-' + s).style.display = 'block';
+            document.querySelectorAll('.step-pill').forEach((p, i) => { p.classList.remove('active', 'done'); if (i + 1 < s) p.classList.add('done'); if (i + 1 === s) p.classList.add('active'); });
+            if (s === 3) {
+                const reason = document.getElementById('w-reason').value || "Reason Not Specified";
+                const narrative = document.getElementById('w-narr').value;
+                document.getElementById('w-summ').innerHTML = `
+                    <p style="margin-bottom:12px;"><strong>Transaction:</strong> ${selectedTxn.merchant} (${selectedTxn.amount})</p>
+                    <p style="margin-bottom:12px;"><strong>Reason Code:</strong> ${reason}</p>
+                    <p><strong>Narrative:</strong> ${narrative || "No additional comments provided."}</p>
+                `;
+            }
+        }
+
+        function finalizeDispute() {
+            const id = Math.floor(Math.random() * 8999) + 1000;
+            const reason = document.getElementById('w-reason').value;
+            const narrative = document.getElementById('w-narr').value;
+            claims.push({
+                id: String(id),
+                merchant: selectedTxn.merchant,
+                amount: selectedTxn.amount,
+                status: 'In Progress',
+                narrative: (reason ? `[${reason}] ` : '') + narrative,
+                evidence: []
+            });
+            popup('Institutional Dispute Finalized');
+            showPane('dash');
+        }
+
+        function renderStaff() {
+            const list = document.getElementById('staff-list');
+            list.innerHTML = '';
+            claims.filter(c => c.status === 'In Progress').forEach(c => {
+                list.innerHTML += `<tr>
+                    <td>#CLM-${c.id}</td>
+                    <td>${c.merchant}</td>
+                    <td>${c.amount}</td>
+                    <td><span class="status-badge status-progress">Pending</span></td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="approveClaim('${c.id}')">Approve</button>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function approveClaim(id) {
+            claims.find(x => x.id === id).status = 'Approved';
+            popup('Claim Legally Approved');
+            renderStaff();
+        }
+
+        function closeOverlay(id) { document.getElementById(id).style.display = 'none'; }
+        function popup(m) { const t = document.getElementById('toast'); t.innerText = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+        function startNewDispute() {
+            showPane('file');
+            txnPage = 1;
+            selectedTxn = null;
+            document.getElementById('w-reason').value = '';
+            document.getElementById('w-narr').value = '';
+            document.getElementById('btn-wiz-1-next').disabled = true;
+            document.getElementById('btn-wiz-1-next').style.opacity = '0.5';
+            renderTransactions();
+            nextStep(1);
+        }
+
+        renderDashboard();
+    </script>
+</body>
+
+</html>
